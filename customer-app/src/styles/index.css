@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-[#f7f5f1] text-slate-900;
+  }
+
+  body {
+    @apply min-h-screen bg-menu-grid font-display antialiased;
+  }
+
+  * {
+    @apply border-slate-200;
+  }
+
+  ::selection {
+    background: rgba(16, 185, 129, 0.25);
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply border border-white/70 bg-white/80 shadow-glow backdrop-blur-xl;
+  }
+
+  .page-shell {
+    @apply mx-auto w-full max-w-6xl px-4 pb-20 pt-4 sm:px-6 lg:px-8;
+  }
+}
