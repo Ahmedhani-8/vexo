@@ -12,7 +12,7 @@ return [
     'lottery' => [2, 100],
     'cookie' => env(
         'SESSION_COOKIE',
-        str_replace(' ', '_', strtolower(env('APP_NAME', 'tablio'))) . '_session'
+        str_replace(' ', '_', strtolower(env('APP_NAME', 'vexo'))).'_session'
     ),
     'path' => env('SESSION_PATH', '/'),
     'domain' => env('SESSION_DOMAIN'),

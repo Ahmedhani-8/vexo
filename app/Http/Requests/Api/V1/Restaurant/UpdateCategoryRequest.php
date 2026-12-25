@@ -27,6 +27,7 @@ final class UpdateCategoryRequest extends ApiRequest
                     ->ignore($categoryId),
             ],
             'image' => ['sometimes', 'nullable', 'file', 'image', 'max:2048'],
+            'image_path' => ['sometimes', 'nullable', 'string'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ];

@@ -10,7 +10,6 @@ use App\Repositories\Contracts\TableRepositoryInterface;
 use App\Support\Qr\QrCodeWriter;
 use App\Support\Qr\QrTokenGenerator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Str;
 
 final class TableService
 {
@@ -18,8 +17,7 @@ final class TableService
         private readonly TableRepositoryInterface $tables,
         private readonly QrTokenGenerator $tokenGenerator,
         private readonly QrCodeWriter $qrCodeWriter,
-    ) {
-    }
+    ) {}
 
     public function paginate(Restaurant $restaurant, array $filters = []): LengthAwarePaginator
     {
@@ -38,6 +36,14 @@ final class TableService
     {
         if (empty($data['qr_token'])) {
             unset($data['qr_token']);
+        }
+
+        if (array_key_exists('is_active', $data)) {
+            if (! $data['is_active']) {
+                $data['status'] = 'disabled';
+            } elseif ($table->status === 'disabled') {
+                $data['status'] = 'available';
+            }
         }
 
         return $this->tables->update($table, $data);

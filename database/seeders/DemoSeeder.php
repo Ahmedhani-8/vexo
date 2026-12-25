@@ -4,42 +4,78 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\Restaurant;
 use App\Models\Category;
-use App\Models\Product;
 use App\Models\DiningTable;
+use App\Models\Plan;
+use App\Models\Product;
+use App\Models\Restaurant;
+use App\Models\RestaurantSetting;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $owner = User::firstOrCreate(
+        $owner = User::updateOrCreate(
             ['email' => 'owner@tablio.test'],
             [
-                'name' => 'Demo Owner',
-                'password' => bcrypt('password'),
+                'name' => 'Restaurant Owner',
+                'password' => Hash::make('password'),
                 'status' => 'active',
             ]
         );
 
-        $restaurant = Restaurant::firstOrCreate(
-            ['slug' => 'bella-cucina'],
+        $owner->syncRoles(['restaurant-owner']);
+
+        $restaurant = Restaurant::updateOrCreate(
+            ['slug' => 'test-restaurant'],
             [
                 'owner_user_id' => $owner->id,
-                'name' => 'Bella Cucina',
+                'name' => 'Test Restaurant',
                 'phone' => '+15551234567',
-                'email' => 'info@bellacucina.test',
+                'email' => 'info@test-restaurant.com',
                 'address' => '123 Main Street',
                 'city' => 'New York',
                 'country' => 'US',
-                'currency' => 'USD',
+                'currency' => 'ILS',
                 'timezone' => 'America/New_York',
                 'default_locale' => 'en',
                 'is_active' => true,
             ]
         );
+
+        RestaurantSetting::updateOrCreate(
+            ['restaurant_id' => $restaurant->id, 'locale' => 'en'],
+            [
+                'currency' => 'ILS',
+                'timezone' => 'America/New_York',
+                'tax_rate' => 0,
+                'service_charge_rate' => 0,
+                'minimum_order_amount' => 0,
+                'preparation_time_minutes' => 15,
+                'customer_notes_enabled' => true,
+                'primary_color' => '#0d9488',
+                'accept_orders' => true,
+                'accept_payments' => true,
+            ]
+        );
+
+        $plan = Plan::where('slug', 'pro')->first();
+        if ($plan) {
+            Subscription::updateOrCreate(
+                ['restaurant_id' => $restaurant->id, 'plan_id' => $plan->id],
+                [
+                    'status' => Subscription::STATUS_ACTIVE,
+                    'billing_period' => Subscription::BILLING_MONTHLY,
+                    'amount' => $plan->price_monthly,
+                    'starts_at' => now(),
+                ]
+            );
+        }
 
         $categories = [
             ['name' => 'Appetizers', 'slug' => 'appetizers', 'sort_order' => 1],
@@ -50,7 +86,7 @@ class DemoSeeder extends Seeder
 
         $categoryModels = [];
         foreach ($categories as $cat) {
-            $categoryModels[$cat['slug']] = Category::firstOrCreate(
+            $categoryModels[$cat['slug']] = Category::updateOrCreate(
                 ['restaurant_id' => $restaurant->id, 'slug' => $cat['slug']],
                 [
                     'name' => $cat['name'],
@@ -76,7 +112,7 @@ class DemoSeeder extends Seeder
         ];
 
         foreach ($products as $p) {
-            Product::firstOrCreate(
+            Product::updateOrCreate(
                 ['restaurant_id' => $restaurant->id, 'slug' => $p['slug']],
                 [
                     'category_id' => $categoryModels[$p['category']]->id,
@@ -98,18 +134,18 @@ class DemoSeeder extends Seeder
         ];
 
         foreach ($tables as $t) {
-            DiningTable::firstOrCreate(
+            DiningTable::updateOrCreate(
                 ['restaurant_id' => $restaurant->id, 'table_number' => $t['table_number']],
                 [
                     'name' => $t['name'],
                     'capacity' => $t['capacity'],
                     'status' => 'available',
-                    'qr_token' => \Illuminate\Support\Str::random(32),
+                    'qr_token' => Str::random(32),
                     'is_active' => true,
                 ]
             );
         }
 
-        $this->command?->info("Demo data seeded: Bella Cucina (slug: bella-cucina)");
+        $this->command?->info('Demo data seeded: Test Restaurant (slug: test-restaurant)');
     }
 }

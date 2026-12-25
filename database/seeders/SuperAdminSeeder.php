@@ -13,12 +13,12 @@ class SuperAdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->firstOrCreate(
-            ['email' => env('TABLIO_SUPER_ADMIN_EMAIL', 'admin@tablio.test')],
+        $user = User::query()->updateOrCreate(
+            ['email' => env('VEXO_SUPER_ADMIN_EMAIL', 'admin@tablio.test')],
             [
-                'name' => env('TABLIO_SUPER_ADMIN_NAME', 'Super Admin'),
-                'phone' => env('TABLIO_SUPER_ADMIN_PHONE'),
-                'password' => Hash::make(env('TABLIO_SUPER_ADMIN_PASSWORD', 'password')),
+                'name' => 'Super Admin',
+                'phone' => '',
+                'password' => Hash::make('password'),
                 'status' => 'active',
             ]
         );
@@ -26,7 +26,7 @@ class SuperAdminSeeder extends Seeder
         $role = Role::query()->where('name', 'super-admin')->first();
 
         if ($role !== null) {
-            $user->assignRole($role);
+            $user->syncRoles([$role]);
         }
     }
 }

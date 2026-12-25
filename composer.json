@@ -4,10 +4,14 @@
   "description": "Tablio SaaS QR ordering platform backend.",
   "require": {
     "php": "^8.2",
+    "dompdf/dompdf": "^3.1",
+    "khaled.alshamaa/ar-php": "^7.0",
     "laravel/framework": "^12.0",
     "laravel/sanctum": "^4.0",
-    "spatie/laravel-permission": "^6.0",
-    "simplesoftwareio/simple-qrcode": "^4.2"
+    "mpdf/mpdf": "^8.3",
+    "phpoffice/phpspreadsheet": "^5.9",
+    "simplesoftwareio/simple-qrcode": "^4.2",
+    "spatie/laravel-permission": "^6.0"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",

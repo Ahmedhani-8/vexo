@@ -5,14 +5,17 @@ import App from './App';
 import './styles/index.css';
 import { RestaurantSessionProvider } from './context/restaurant-session';
 import { CartProvider } from './context/cart';
+import { PreferencesProvider } from './context/preferences';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <BrowserRouter>
       <RestaurantSessionProvider>
-        <CartProvider>
-          <App />
-        </CartProvider>
+        <PreferencesProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </PreferencesProvider>
       </RestaurantSessionProvider>
     </BrowserRouter>
   </React.StrictMode>,

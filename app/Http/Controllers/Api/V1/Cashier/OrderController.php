@@ -15,15 +15,13 @@ use Illuminate\Http\Request;
 
 final class OrderController extends Controller
 {
-    public function __construct(private readonly OrderService $orders)
-    {
-    }
+    public function __construct(private readonly OrderService $orders) {}
 
     public function index(Request $request, Restaurant $restaurant)
     {
         abort_unless($request->user()->canManageRestaurantById($restaurant->id), 403);
 
-        $orders = $this->orders->queue($restaurant, $request->only(['search', 'status', 'per_page']));
+        $orders = $this->orders->queue($restaurant, $request->only(['search', 'status', 'per_page', 'order_type']));
 
         return ApiResponse::paginate(
             OrderResource::collection($orders)->resolve($request),
@@ -32,11 +30,19 @@ final class OrderController extends Controller
         );
     }
 
+    public function statusCounts(Request $request, Restaurant $restaurant)
+    {
+        abort_unless($request->user()->canManageRestaurantById($restaurant->id), 403);
+
+        $counts = $this->orders->statusCounts($restaurant);
+
+        return ApiResponse::success($counts, 'Status counts retrieved.');
+    }
+
     public function show(Request $request, Restaurant $restaurant, Order $order)
     {
         abort_unless($order->restaurant_id === $restaurant->id, 404);
         abort_unless($request->user()->canManageRestaurantById($restaurant->id), 403);
-        abort_unless($order->isPaid(), 403, 'Only paid orders are available in the cashier queue.');
 
         return ApiResponse::success(
             OrderResource::make($order->load(['table', 'items', 'payments'])),

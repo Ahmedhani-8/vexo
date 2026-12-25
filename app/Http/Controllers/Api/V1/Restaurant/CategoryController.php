@@ -21,8 +21,7 @@ final class CategoryController extends Controller
     public function __construct(
         private readonly CategoryService $categories,
         private readonly MediaStorage $media,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request, Restaurant $restaurant)
     {
@@ -76,6 +75,12 @@ final class CategoryController extends Controller
             if ($oldPath) {
                 $this->media->delete($oldPath);
             }
+        } elseif (array_key_exists('image_path', $data)) {
+            $oldPath = $category->image_path;
+            if ($oldPath) {
+                $this->media->delete($oldPath);
+            }
+            $data['image_path'] = null;
         }
         unset($data['image']);
 

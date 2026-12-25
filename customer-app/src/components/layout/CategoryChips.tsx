@@ -15,7 +15,7 @@ export function CategoryChips({ categories, activeCategoryId, onChange }: Catego
         onClick={() => onChange(null)}
         className={clsx(
           'whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition',
-          activeCategoryId === null ? 'bg-ink-950 text-white' : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50',
+          activeCategoryId === null ? 'bg-ink-950 text-ink-50' : 'bg-ink-50 text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-100',
         )}
       >
         All
@@ -27,7 +27,7 @@ export function CategoryChips({ categories, activeCategoryId, onChange }: Catego
           onClick={() => onChange(category.id)}
           className={clsx(
             'whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition',
-            activeCategoryId === category.id ? 'bg-brand-600 text-white' : 'bg-white text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-50',
+            activeCategoryId === category.id ? 'bg-brand-600 text-white' : 'bg-ink-50 text-ink-700 ring-1 ring-inset ring-ink-200 hover:bg-ink-100',
           )}
         >
           {category.name}

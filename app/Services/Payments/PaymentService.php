@@ -13,15 +13,20 @@ final class PaymentService
     public function __construct(
         private readonly PaymentProviderManager $manager,
         private readonly PaymentRepositoryInterface $payments,
-    ) {
-    }
+    ) {}
 
     public function initialize(Order $order, string $provider = 'mock', array $payload = []): Payment
     {
+        $existing = $this->payments->findForOrder($order, $provider);
+
+        if ($existing !== null && in_array($existing->status, [Payment::STATUS_PENDING, Payment::STATUS_PROCESSING], true)) {
+            return $existing->load('order');
+        }
+
         try {
             $providerDriver = $this->manager->driver($provider);
         } catch (\InvalidArgumentException) {
-            abort(422, 'Unsupported payment provider: ' . $provider);
+            abort(422, 'Unsupported payment provider: '.$provider);
         }
 
         $providerResponse = $providerDriver->initialize($order, $payload);
@@ -40,6 +45,10 @@ final class PaymentService
 
     public function confirm(Payment $payment, array $payload = []): Payment
     {
+        if ($payment->status === Payment::STATUS_PAID) {
+            return $payment->refresh()->load('order');
+        }
+
         $reference = $payload['reference'] ?? $payment->provider_reference ?? (string) $payment->id;
 
         try {
@@ -48,7 +57,7 @@ final class PaymentService
                 $payload
             );
         } catch (\InvalidArgumentException) {
-            abort(422, 'Payment provider unavailable: ' . $payment->provider);
+            abort(422, 'Payment provider unavailable: '.$payment->provider);
         }
 
         $status = ($providerResponse['status'] ?? Payment::STATUS_FAILED) === Payment::STATUS_PAID

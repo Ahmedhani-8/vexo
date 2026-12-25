@@ -16,8 +16,14 @@ class OrderItem extends Model
         'restaurant_id',
         'order_id',
         'product_id',
+        'restaurant_offer_id',
+        'late_night_deal_id',
         'product_name_snapshot',
+        'offer_name_snapshot',
+        'offer_items_snapshot',
         'unit_price_snapshot',
+        'original_price_snapshot',
+        'discount_percentage_snapshot',
         'quantity',
         'line_total',
         'notes',
@@ -25,8 +31,11 @@ class OrderItem extends Model
 
     protected $casts = [
         'unit_price_snapshot' => 'decimal:2',
+        'original_price_snapshot' => 'decimal:2',
+        'discount_percentage_snapshot' => 'integer',
         'line_total' => 'decimal:2',
         'quantity' => 'integer',
+        'offer_items_snapshot' => 'array',
     ];
 
     public function restaurant(): BelongsTo
@@ -42,5 +51,10 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function lateNightDeal(): BelongsTo
+    {
+        return $this->belongsTo(LateNightDeal::class);
     }
 }

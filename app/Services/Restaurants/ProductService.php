@@ -9,7 +9,6 @@ use App\Models\Restaurant;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Support\Storage\MediaStorage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 
 final class ProductService
@@ -17,8 +16,7 @@ final class ProductService
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly MediaStorage $mediaStorage,
-    ) {
-    }
+    ) {}
 
     public function paginate(Restaurant $restaurant, array $filters = []): LengthAwarePaginator
     {
@@ -49,6 +47,10 @@ final class ProductService
         ]));
 
         if (! empty($data['images'])) {
+            foreach ($product->images as $oldImage) {
+                $this->mediaStorage->delete($oldImage->path);
+                $oldImage->delete();
+            }
             $this->uploadImages($product, $data['images']);
         }
 
@@ -58,8 +60,8 @@ final class ProductService
     public function duplicate(Product $product): Product
     {
         $data = $product->toArray();
-        $data['name'] = $data['name'] . ' (Copy)';
-        $data['slug'] = $data['slug'] . '-copy-' . strtolower(uniqid());
+        $data['name'] = $data['name'].' (Copy)';
+        $data['slug'] = $data['slug'].'-copy-'.strtolower(uniqid());
         $data['is_available'] = false;
         $data['is_featured'] = false;
 
@@ -86,9 +88,9 @@ final class ProductService
     public function reorder(Restaurant $restaurant, array $items): void
     {
         foreach ($items as $item) {
-            $category = $restaurant->categories()->find($item['id']);
-            if ($category) {
-                $category->update(['sort_order' => $item['sort_order']]);
+            $product = $restaurant->products()->find($item['id']);
+            if ($product) {
+                $product->update(['position' => $item['sort_order']]);
             }
         }
     }

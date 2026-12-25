@@ -7,11 +7,14 @@ namespace Database\Seeders;
 use App\Models\Permission;
 use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolesSeeder extends Seeder
 {
     public function run(): void
     {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         $permissions = [
             'manage restaurants',
             'manage menu',
@@ -30,7 +33,8 @@ class RolesSeeder extends Seeder
         }
 
         $roles = [
-            'super-admin' => $permissions,
+            'super-admin' => array_values(array_diff($permissions, [
+            ])),
             'restaurant-owner' => [
                 'manage menu',
                 'manage tables',
@@ -38,9 +42,8 @@ class RolesSeeder extends Seeder
                 'manage employees',
                 'view reports',
             ],
-            'cashier' => [
-                'manage orders',
-            ],
+            'cashier' => ['manage orders'],
+            'delivery' => ['manage orders'],
         ];
 
         foreach ($roles as $roleName => $rolePermissions) {
@@ -56,5 +59,7 @@ class RolesSeeder extends Seeder
 
             $role->permissions()->sync($permissionIds);
         }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

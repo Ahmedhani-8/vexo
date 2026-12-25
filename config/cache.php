@@ -30,5 +30,5 @@ return [
         ],
     ],
 
-    'prefix' => env('CACHE_PREFIX', str_replace(' ', '_', strtolower(env('APP_NAME', 'tablio'))) . '_cache_'),
+    'prefix' => env('CACHE_PREFIX', str_replace(' ', '_', strtolower(env('APP_NAME', 'vexo'))).'_cache_'),
 ];

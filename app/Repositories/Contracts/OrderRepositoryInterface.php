@@ -12,6 +12,8 @@ interface OrderRepositoryInterface
 {
     public function paginateQueue(Restaurant $restaurant, array $filters = []): LengthAwarePaginator;
 
+    public function statusCounts(Restaurant $restaurant): array;
+
     public function findForRestaurant(Restaurant $restaurant, int $id): ?Order;
 
     public function findById(int $id): ?Order;

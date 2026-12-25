@@ -19,9 +19,7 @@ use ZipArchive;
 
 final class TableController extends Controller
 {
-    public function __construct(private readonly TableService $tables)
-    {
-    }
+    public function __construct(private readonly TableService $tables) {}
 
     public function index(Request $request, Restaurant $restaurant)
     {
@@ -100,6 +98,10 @@ final class TableController extends Controller
             'status' => ['required', 'string', Rule::in(['available', 'occupied', 'disabled'])],
         ]);
 
+        if (! $table->is_active) {
+            $validated['status'] = 'disabled';
+        }
+
         $table = $this->tables->update($table, $validated);
 
         return ApiResponse::success(
@@ -124,21 +126,21 @@ final class TableController extends Controller
             ->orderBy('table_number')
             ->get();
 
-        $zipPath = tempnam(sys_get_temp_dir(), 'qr_') . '.zip';
-        $zip = new ZipArchive();
+        $zipPath = tempnam(sys_get_temp_dir(), 'qr_').'.zip';
+        $zip = new ZipArchive;
         $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
         foreach ($tables as $table) {
             $qrPath = $table->qrCodes->where('token', $table->qr_token)->first()?->qr_image_path;
             if ($qrPath && \Storage::disk('public')->exists($qrPath)) {
                 $contents = \Storage::disk('public')->get($qrPath);
-                $zip->addFromString('table-' . $table->table_number . '.svg', $contents);
+                $zip->addFromString('table-'.$table->table_number.'.svg', $contents);
             }
         }
 
         $zip->close();
 
-        $filename = $restaurant->slug . '-tables-qr.zip';
+        $filename = $restaurant->slug.'-tables-qr.zip';
 
         return response()->download($zipPath, $filename)->deleteFileAfterSend(true);
     }

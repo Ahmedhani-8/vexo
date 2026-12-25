@@ -25,12 +25,22 @@ final class ProductResource extends JsonResource
             'sku' => $this->sku,
             'is_available' => (bool) $this->is_available,
             'is_featured' => (bool) $this->is_featured,
+            'stock_quantity' => $this->stock_quantity,
             'prep_time_minutes' => $this->prep_time_minutes,
             'position' => $this->position,
             'calories' => $this->calories,
             'tags' => $this->tags,
             'category' => CategoryResource::make($this->whenLoaded('category')),
+            'restaurant' => $this->whenLoaded('restaurant', fn () => [
+                'name' => $this->restaurant->name,
+                'slug' => $this->restaurant->slug,
+            ]),
             'images' => ProductImageResource::collection($this->whenLoaded('images')),
+            'image_url' => $this->whenLoaded('images', function () {
+                $image = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+
+                return $image?->path ? asset('storage/'.$image->path) : null;
+            }),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

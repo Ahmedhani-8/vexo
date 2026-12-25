@@ -11,15 +11,10 @@ final class PublicQrContextResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $restaurant = $this['restaurant'];
         return [
-            'restaurant' => [
-                'id' => $this['restaurant']->id,
-                'name' => $this['restaurant']->name,
-                'slug' => $this['restaurant']->slug,
-                'logo_path' => $this['restaurant']->logo_path,
-                'currency' => $this['restaurant']->currency,
-                'default_locale' => $this['restaurant']->default_locale,
-            ],
+            // QR and public menu sessions must share one canonical restaurant contract.
+            'restaurant' => PublicRestaurantResource::make($restaurant)->resolve($request),
             'table' => [
                 'id' => $this['table']->id,
                 'restaurant_id' => $this['table']->restaurant_id,

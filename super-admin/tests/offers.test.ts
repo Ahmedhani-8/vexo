@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; import test from 'node:test';
+const page=readFileSync(new URL('../src/pages/owner/offers-page.tsx',import.meta.url),'utf8'); const routes=readFileSync(new URL('../src/routes/index.tsx',import.meta.url),'utf8'); const sidebar=readFileSync(new URL('../src/components/layout/owner-sidebar.tsx',import.meta.url),'utf8');
+test('owner offer builder supports CRUD, products, quantities, price and flags',()=>{assert.match(page,/ownerOfferApi\.create/);assert.match(page,/ownerOfferApi\.update/);assert.match(page,/ownerOfferApi\.remove/);assert.match(page,/product_id/);assert.match(page,/quantity/);assert.match(page,/offer_price/);assert.match(page,/include_in_surprise_me/);});
+test('offers page is owner-only navigation',()=>{assert.match(routes,/path="\/owner\/offers"/);assert.match(sidebar,/href: "\/owner\/offers"/);});

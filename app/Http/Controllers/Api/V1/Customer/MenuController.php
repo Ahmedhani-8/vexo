@@ -6,8 +6,9 @@ namespace App\Http\Controllers\Api\V1\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\Customer\PublicCategoryResource;
-use App\Http\Resources\Api\V1\Customer\PublicQrContextResource;
 use App\Http\Resources\Api\V1\Customer\PublicProductResource;
+use App\Http\Resources\Api\V1\Customer\PublicQrContextResource;
+use App\Http\Resources\Api\V1\Customer\PublicRestaurantResource;
 use App\Models\Product;
 use App\Models\Restaurant;
 use App\Services\Customer\PublicMenuService;
@@ -16,9 +17,7 @@ use Illuminate\Http\Request;
 
 final class MenuController extends Controller
 {
-    public function __construct(private readonly PublicMenuService $menu)
-    {
-    }
+    public function __construct(private readonly PublicMenuService $menu) {}
 
     public function resolveTable(string $token)
     {
@@ -33,7 +32,7 @@ final class MenuController extends Controller
         $menu = $this->menu->menu($restaurant);
 
         return ApiResponse::success([
-            'restaurant' => $menu['restaurant'],
+            'restaurant' => PublicRestaurantResource::make($menu['restaurant'])->resolve(request()),
             'categories' => PublicCategoryResource::collection($menu['categories'])->resolve(request()),
             'products' => PublicProductResource::collection($menu['products'])->resolve(request()),
         ], 'Menu loaded.');

@@ -18,6 +18,7 @@ final class RestaurantResource extends JsonResource
             'slug' => $this->slug,
             'description' => $this->description,
             'logo_path' => $this->logo_path,
+            'logo_url' => $this->logo_url,
             'phone' => $this->phone,
             'email' => $this->email,
             'address' => $this->address,

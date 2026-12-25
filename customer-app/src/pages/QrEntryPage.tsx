@@ -30,6 +30,8 @@ export function QrEntryPage(): JSX.Element | null {
           restaurant: payload.restaurant,
           table: payload.table,
           tableToken: payload.table.qr_token,
+          orderType: 'dine_in',
+          entryChosen: true,
         });
         navigate(`/r/${payload.restaurant.slug}?table=${payload.table.qr_token}`, { replace: true });
       } catch (loadError) {

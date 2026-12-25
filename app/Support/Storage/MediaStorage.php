@@ -13,7 +13,7 @@ final class MediaStorage
     public function storeRestaurantLogo(UploadedFile $file, string $restaurantSlug): string
     {
         return $file->storePubliclyAs(
-            'restaurants/' . $restaurantSlug . '/branding',
+            'restaurants/'.$restaurantSlug.'/branding',
             $this->buildFilename($file->getClientOriginalExtension()),
             'public'
         );
@@ -22,7 +22,34 @@ final class MediaStorage
     public function storeCategoryImage(UploadedFile $file, string $restaurantSlug): string
     {
         return $file->storePubliclyAs(
-            'restaurants/' . $restaurantSlug . '/categories',
+            'restaurants/'.$restaurantSlug.'/categories',
+            $this->buildFilename($file->getClientOriginalExtension()),
+            'public'
+        );
+    }
+
+    public function storePlatformLogo(UploadedFile $file): string
+    {
+        return $file->storePubliclyAs(
+            'platform/branding',
+            $this->buildFilename($file->getClientOriginalExtension()),
+            'public'
+        );
+    }
+
+    public function storeUserAvatar(UploadedFile $file): string
+    {
+        return $file->storePubliclyAs(
+            'users/avatars',
+            $this->buildFilename($file->getClientOriginalExtension()),
+            'public'
+        );
+    }
+
+    public function storeSupportAttachment(UploadedFile $file): string
+    {
+        return $file->storePubliclyAs(
+            'support/attachments',
             $this->buildFilename($file->getClientOriginalExtension()),
             'public'
         );
@@ -31,7 +58,7 @@ final class MediaStorage
     public function storeProductImage(UploadedFile $file, string $restaurantSlug, string $productSlug): string
     {
         return $file->storePubliclyAs(
-            'restaurants/' . $restaurantSlug . '/products/' . $productSlug,
+            'restaurants/'.$restaurantSlug.'/products/'.$productSlug,
             $this->buildFilename($file->getClientOriginalExtension()),
             'public'
         );
@@ -46,6 +73,6 @@ final class MediaStorage
 
     private function buildFilename(string $extension): string
     {
-        return Str::uuid()->toString() . '.' . ltrim($extension, '.');
+        return Str::uuid()->toString().'.'.ltrim($extension, '.');
     }
 }

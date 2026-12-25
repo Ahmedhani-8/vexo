@@ -18,8 +18,7 @@ final class PublicMenuService
         private readonly CategoryRepositoryInterface $categories,
         private readonly ProductRepositoryInterface $products,
         private readonly RestaurantContextResolver $resolver,
-    ) {
-    }
+    ) {}
 
     public function resolveContext(string $token): array
     {
@@ -27,6 +26,10 @@ final class PublicMenuService
 
         if ($table === null) {
             abort(404, 'Invalid QR token.');
+        }
+
+        if (! $table->restaurant->is_active) {
+            abort(404, 'This restaurant is currently unavailable.');
         }
 
         if (! $table->is_active) {
@@ -71,7 +74,7 @@ final class PublicMenuService
             $search = Str::lower((string) $filters['search']);
 
             $products = $products->filter(function (Product $product) use ($search): bool {
-                return Str::contains(Str::lower($product->name . ' ' . ($product->description ?? '') . ' ' . ($product->sku ?? '')), $search);
+                return Str::contains(Str::lower($product->name.' '.($product->description ?? '').' '.($product->sku ?? '')), $search);
             })->values();
         }
 

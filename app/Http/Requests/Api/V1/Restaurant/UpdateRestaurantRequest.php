@@ -29,11 +29,12 @@ final class UpdateRestaurantRequest extends ApiRequest
             'address' => ['sometimes', 'nullable', 'string'],
             'city' => ['sometimes', 'nullable', 'string', 'max:100'],
             'country' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'currency' => ['sometimes', 'required', 'string', 'size:3'],
+            'currency' => ['sometimes', 'string', 'size:3'],
             'timezone' => ['sometimes', 'required', 'string', 'max:100'],
             'default_locale' => ['sometimes', 'required', 'string', 'max:10'],
             'is_active' => ['sometimes', 'boolean'],
             'logo' => ['sometimes', 'file', 'image', 'max:2048'],
+            'logo_path' => ['sometimes', 'nullable', 'string'],
         ];
     }
 }

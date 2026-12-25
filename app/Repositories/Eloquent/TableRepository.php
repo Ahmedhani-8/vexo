@@ -19,7 +19,7 @@ final class TableRepository implements TableRepositoryInterface
             ->orderBy('table_number');
 
         if (! empty($filters['search'])) {
-            $search = '%' . $filters['search'] . '%';
+            $search = '%'.$filters['search'].'%';
             $query->where(function ($builder) use ($search): void {
                 $builder->where('name', 'like', $search)
                     ->orWhere('table_number', 'like', $search)
@@ -36,7 +36,7 @@ final class TableRepository implements TableRepositoryInterface
             $query->where('status', $filters['status']);
         }
 
-        return $query->paginate((int) ($filters['per_page'] ?? 15));
+        return $query->with('qrCodes')->paginate((int) ($filters['per_page'] ?? 15));
     }
 
     public function findForRestaurant(Restaurant $restaurant, int $id): ?DiningTable
